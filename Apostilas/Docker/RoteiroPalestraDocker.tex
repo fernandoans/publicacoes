@@ -2,7 +2,7 @@
 
 % Identificação
 \newcommand{\pbtitulo}{Palestra Docker}
-\newcommand{\pbversao}{1.0}
+\newcommand{\pbversao}{1.1}
 
 \usepackage{../sty/tutorial}
 
@@ -14,39 +14,178 @@
 \maketitle % mostrar o título
 \thispagestyle{fancy} % habilitar o cabeçalho/rodapé das páginas
 	
+\section*{Instalar Docker no Ubuntu}
+1. Instalar o Docker \\
+\codigo{\$ sudo apt install docker.io docker-compose}
+
+2. Verificar se o Serviço está OK \\
+\codigo{\$ sudo systemctl status docker}
+
+3. Se necessário criar o grupo \\
+\codigo{\$ sudo groupadd docker}
+
+4. Adicionar o usuário ao grupo \\
+\codigo{\$ sudo usermod -aG docker \$USER}
+
+5. Reiniciar a máquina
+
+6. Testar o Docker
+
+\begin{lstlisting}[]
+$ docker run hello-world
+$ docker system df
+$ docker rm [nome-container]
+$ docker rmi hello-world
+$ docker system prune -a --volumes
+\end{lstlisting}
+
 \section*{Comandos Iniciais}
-\codigo{\$ docker version} \\
-\codigo{\$ docker images} \\
+Pedir ajuda: \\
+\codigo{\$ docker --help}
+
+Verificar a versão: \\
+\codigo{\$ docker version}
+
+Verificar as imagens: \\
+\codigo{\$ docker images}
+
+Verificar os contêineres: \\
 \codigo{\$ docker ps -a}
 
-\section{Caso MySQL}
-MySQL é um sistema de gerenciamento de banco de dados, que utiliza a linguagem SQL. Atualmente é um dos SGBD mais populares. \\
-\codigo{\$ docker pull mysql} \\
-\codigo{\$ docker run --name mybanco -e MYSQL\_ROOT\_PASSWORD=root -p 3306:3306 -d mysql} \\[2mm]
-Nas próximas vezes: \\
-\codigo{\$ docker start mybanco} \\
-\codigo{\$ docker exec -it mybanco sh -c 'exec mysql -u root -p'} \\
-\codigo{\$ docker exec -it mybanco bash} \\
-\codigo{ root@b38dfbb9c50d:/\# mysql -u root -p} \\
-\codigo{ mysql> select @@version;} \\
-\codigo{\$ docker stop mybanco}
+Verificar o espaço ocupado: \\
+\codigo{\$ docker system df -v}
 
-\section{Caso Pentaho}
-Pentaho é um software de código aberto para inteligência empresarial, desenvolvido em Java. A solução cobre as àreas de ETL, reporting, OLAP e mineração de dados. \\
-\codigo{\$ docker pull wmarinho/pentaho} \\
-\codigo{\$ docker run --name pentaho-server -p 8080:8080 -d wmarinho/pentaho} \\[2mm]
-Acessar a imagem: \\
-\codigo{\$ docker exec -it pentaho-server bash} \\[2mm]
-Podemos ver aonde está o Pentaho: \\
-\codigo{\# echo \$PENTAHO\_HOME} \\[2mm]
-Ou podemos acessá-lo pelo navegador no endereço: \url{http://localhost:8080/pentaho/Login}. Usuário: admin. Senha: password.
+\section{Caso MySQL}
+Baixar a imagem: \\
+\codigo{\$ docker pull mysql}
+
+Criar o contêiner: \\
+\codigo{\$ docker run --name meu-mysql -e MYSQL\_ROOT\_PASSWORD=root -p 3306:3306 -d mysql}
+
+Nas próximas vezes, para iniciar o contêiner: \\
+\codigo{\$ docker start mybanco}
+
+Entrar no banco MySQL: \\
+\codigo{\$ docker exec -it meu-mysql sh -c 'exec mysql -u root -p'} \\
+
+Ou da seguinte forma: \\
+\codigo{\$ docker exec -it meu-mysql bash}
+\codigo{ root@b38dfbb9c50d:/\# mysql -u root -p}
+
+Fazer um simples teste: \\
+\codigo{ mysql> select @@version;} \\
+\codigo{ mysql> exit}
+
+Parar o contêiner: \\
+\codigo{\$ docker stop meu-mysql}
 
 \section{Caso PostgreSQL}
-PostgreSQL é um sistema de gerenciamento de banco de dados relacional de objetos (ORDBMS) com ênfase em extensibilidade e conformidade com padrões. Lida com cargas de trabalho que variam de pequenos aplicativos a grandes aplicativos voltados para a Internet (ou para armazenamento de dados) com muitos usuários simultâneos. \\
-\codigo{\$ docker pull postgres} \\
-\codigo{\$ docker run --name postbanco -e POSTGRES\_PASSWORD=postgres -d -p 5432:5432 \\ postgres} \\
-\codigo{\$ docker start postbanco} \\
-\codigo{\$ docker stop postbanco}
+Baixar a imagem: \\
+\codigo{\$ docker pull postgres}
+
+Criar o contêiner: \\
+\codigo{\$ docker run --name meu-post -e POSTGRES\_PASSWORD=postgres -d -p 5432:5432 \\ postgres} \\
+\codigo{\$ docker stop meu-post}
+
+\section{Caso Ambiente Jupyter}
+Baixar a imagem: \\
+\codigo{\$ docker pull fernandoanselmo/docker-data-science} \\
+
+Criar o contêiner: \\
+\codigo{\$ docker run -it -d -p 8888:8888 -v /home/[usuario]/ipynb:/home/jovyan/work --name meu-jupyter fernandoanselmo/docker-data-science}
+
+\section{Caso NoSQL}
+
+\subsection{Caso Cassandra}
+Baixar a imagem: \\
+\codigo{\$ docker pull cassandra}
+
+Criar o contêiner: \\
+\codigo{\$ docker run -it -p 9042:9042 --name meu-cassandra -d \\ -v /home/[seuUsuario]/cassandra/data/node1:/var/lib/cassandra/data cassandra}
+
+Nessa instância criada estamos associando a porta 9042 para acessarmos o banco e um volume em nossa máquina para armazenar os dados do contêiner. Podemos acessar o Shell de comandos do Cassandra no contêiner (espere um pouco até o banco levantar): \\
+\codigo{\$ docker exec -it meu-cassandra cqlsh}
+\begin{lstlisting}[]
+cqlsh> SELECT * FROM system_schema.keyspaces;
+cqlsh> exit
+\end{lstlisting}
+
+\subsection{Caso MongoDB}
+Baixar a imagem: \\
+\codigo{\$ docker pull mongo}
+
+Criar o contêiner: \\
+\codigo{\$ docker run --name meu-mongo -p 27017:27017 -d mongo}
+
+Acessar o administrador do MongoDB: \\
+\codigo{\$ docker exec -it meu-mongo mongosh}
+\begin{lstlisting}[]
+> show dbs
+> use local
+> show collections
+> exit
+\end{lstlisting}
+
+\subsection{Caso Neo4J}
+Baixar a imagem: \\
+\codigo{\$ docker pull neo4j}
+
+Antes de criarmos o contêiner precisamos criar uma pasta em nosso disco para hospedar o banco, por exemplo minha pasta chama-se: "/home/fernando/neo4j". Deste modo a criação do contêiner será: \\
+\codigo{\$ docker run -d -p 7687:7687 -p 7474:7474 -v \$HOME/neo4j/data:/data \\ -v \$HOME/neo4j/logs:/logs -v \$HOME/neo4j/import:/import \\ -v \$HOME/neo4j/plugins:/plugins --env NEO4J\_AUTH=neo4j/test --name meu-neo4j neo4j}
+
+Podemos entrar no \textit{Cypher-shell} dentro do nosso contêiner: \\
+\codigo{\$ docker exec -it meu-neo4j bash}
+
+Acessar o Cypher-shell: \\
+\codigo{\$ cypher-shell -u neo4j -p test}
+
+Quando criamos o contêiner usamos a opção: \codigo{--env NEO4J\_AUTH=neo4j/test}, neste ponto indicamos a senha \textbf{test} para o \textit{Cypher-shell} e devemos usá-la quando entramos neste. Executamos uma consulta para verificarmos que está tudo OK: \\
+\codigo{neo4j> MATCH (n) RETURN count(n);}
+
+\subsection{Caso Redis}
+Baixar a imagem: \\
+\codigo{\$ docker pull redis}
+
+Antes de criarmos o contêiner precisamos criar uma pasta em nosso disco para hospedar o banco, por exemplo minha pasta chama-se: "/home/fernando/redis-data". Deste modo a criação do contêiner será: \\
+\codigo{\$ docker run -p 6379:6379 -v /home/fernando/redis-data:/data --name meu-redis \\ -d redis redis-server --appendonly yes}
+
+Acessar o \textbf{redis-cli} no contêiner: \\
+\codigo{\$ docker exec -it meu-redis redis-cli}
+
+Verificamos informações da base de dados: \\
+\codigo{> info}
+
+Ou retornamos ao terminal: \\
+\codigo{> exit}
+
+\section{Caso Streamlit}
+Arquivo \textbf{Dockerfile}
+\begin{lstlisting}[]
+FROM python:3.12-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y build-essential curl git \
+&& rm -rf /var/lib/apt/lists/*
+
+RUN git clone https://github.com/streamlit/streamlit-example.git .
+
+RUN pip3 install -r requirements.txt
+
+EXPOSE 8501
+
+HEALTHCHECK CMD curl --fail http://localhost:8501/_stcore/health
+
+ENTRYPOINT ["streamlit", "run", "streamlit_app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+\end{lstlisting}
+
+Construir a imagem: \\
+\codigo{\$ docker build -t streamlit .}
+
+Criar uma pasta /app para colocar os arquivos e construir o contêiner: \\
+	\codigo{\$ docker run -it -d --name meu-streamlit -p 8501:8501 \\ -v /home/[usuario]/app:/app streamlit}
+	
+Agora basta colocar um arquivo chamado "streamlit\_app.py" nesta pasta que será o arquivo principal chamado.
 
 \section*{Docker Compose}
 Compose é uma ferramenta para definir e executar aplicativos Docker com vários contêineres. \\
@@ -58,61 +197,44 @@ Compose é uma ferramenta para definir e executar aplicativos Docker com vários
 \codigo{\$ docker-compose exec} \\
 \codigo{\$ docker-compose logs (-f)}
 
-\section{Caso PostgreSQL Compose}
-Arquivo: docker-compose.yml
-\begin{lstlisting}[]
-version: '2'
-services:
-db:
- image: postgres
-  restart: always
-  environment:
-   POSTGRES_PASSWORD: postgres
-   POSTGRES_USER: postgres
-  ports:
-   - 5432:5432
-  adminer:
-   image: adminer
-   restart: always
-   ports:
-    - 8080:8080
-  client:
-   image: postgres
-   depends_on:
-    - db
-   command: psql -U postgres --password -h db
-  db-legacy:
-   image: postgres:9.5
-   restart: always
-   environment:
-    POSTGRES_PASSWORD: postgres
-    POSTGRES_USER: postgres
-   ports:
-    - 5532:5432
-\end{lstlisting}
-Levantar os contêineres: \\
-\codigo{\$ docker-compose up} \\[2mm]
-Nova aba do terminal na mesma pasta: Ctrl + Shift + T
-\codigo{\$ docker-compose ps} \\
-\codigo{\$ docker-compose run client} \\
-\codigo{\# create database teste;} \\
-\codigo{\# \textbackslash connect teste;} \\
-\codigo{\# create table base(id serial not null, nome varchar(50), primary key (id));} \\
-\codigo{\# \textbackslash d} \\
-\codigo{\# \textbackslash dS+} \\
-\codigo{\# \textbackslash d base} \\
-\codigo{\# \textbackslash q} \\
-\codigo{\$ docker exec -it palestra\_db-legacy\_1 psql -U postgres --password} \\[2mm]
-Encerrar: \\
-\codigo{\$ docker-compose down}
+\section{Caso Airflow}
+1. Criar uma pasta para os arquivos: \\
+\codigo{\$ mkdir airflow-docker} \\
+\codigo{\$ cd airflow-docker} \\
+\codigo{\$ curl -LfO 'https://airflow.apache.org/docs/apache-airflow/3.4.0/docker-compose.yaml'}
+
+2. Configurar as pastas locais e permissões \\
+\codigo{\$ mkdir -p ./dags ./logs ./plugins ./config} \\
+\codigo{\$ echo -e "AIRFLOW\_UID=\$(id -u)"\ > .env}
+
+3. Inicializar o banco de dados \\
+Antes de subir os serviços pela primeira vez, execute a migração do banco de dados e a criação do usuário administrador padrão: \\
+\codigo{\$ docker compose up airflow-init} \\
+Aguardar até que o terminal exiba a mensagem airflow-init exited with code 0.
+
+4. Iniciar todos os serviços \\
+Suba o ambiente completo em segundo plano (-d): \\
+\codigo{\$ docker-compose up -d}
+
+5. Acesse a interface web
+
+Após cerca de um minuto, abra o navegador e acesse http://localhost:8080. \\
+-- \textbf{Usuário}: airflow \\
+-- \textbf{Senha}: airflow
+
+Para encerrar os contêineres quando terminar de usar, executar \\
+\codigo{\$ docker-compose stop}
+
+Mais detalhes sobre variáveis de ambiente e customização de imagens estão na Documentação Oficial do Apache Airflow.
 
 \section{Caso NGINX}
 Nginx é um servidor web rápido, leve, e com inúmeras possibilidades de configuração para melhor performance. Criar a seguinte estrutura de arquivos:
-\begin{figure}[!htb]
+\begin{figure}[H]
 	\centering
-	\includegraphics[width=0.6\textwidth]{imagem/estnginx.png}
+	\includegraphics[width=0.45\textwidth]{imagem/estnginx.png}
 	\caption{Estrutura dos Arquivos}
-\end{figure} \\
+\end{figure}
+
 1. Arquivo "src/index.html"
 \begin{lstlisting}[]
 <html>
@@ -157,15 +279,6 @@ Acessar outro terminal [CTRL+SHIFT+T] \\
 Acessar \url{http://localhost} \\
 \codigo{\$ docker-compose down}
 
-\section{Caso DJango}
-Django é um framework para desenvolvimento rápido para web, escrito em Python, que utiliza o padrão model-template-view. Exemplo em: \url{https://gist.github.com/shudarshon/cf56741e6bcc26bedd4db236447e1654}: \\
-\codigo{\$ docker-compose build} \\
-\codigo{\$ docker-compose up -d} \\
-\codigo{\$ docker-compose logs} \\
-\codigo{\$ docker inspect exdjango\_postgres\_1 | grep IP}
-\codigo{\$ psql -h 172.17.0.3 -p 5432 -U postgres --password}
-\codigo{\$ docker-compose down}
-
 \section{Caso Raspberry Pi}
 Necessidades:
 \begin{itemize}[noitemsep]
@@ -180,7 +293,7 @@ Descobrir o Raspberry na rede:
 
 \subsection{Instalar a Docker Machine}
 \codigo{\$ base=https://github.com/docker/machine/releases/download/v0.14.0 \&\&
-curl -L \$ base/docker-machine-\$(uname -s)-\$(uname -m) > /tmp/docker-machine \&\& sudo install /tmp/docker-machine /usr/local/bin/docker-machine} \\[2mm]
+curl -L \\ \$ base/docker-machine-\$(uname -s)-\$(uname -m) > /tmp/docker-machine \&\& sudo install /tmp/docker-machine /usr/local/bin/docker-machine} \\[2mm]
 Para copiar arquivo para o Raspberry: \\
 \codigo{\$ scp machine.png pi@192.168.25.2:/home/pi/html} \\[2mm]
 Tabela de Roteamento IP do Kernel \\
