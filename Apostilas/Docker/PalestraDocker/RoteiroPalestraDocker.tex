@@ -4,7 +4,7 @@
 \newcommand{\pbtitulo}{Palestra Docker}
 \newcommand{\pbversao}{1.1}
 
-\usepackage{../sty/tutorial}
+\usepackage{../../sty/tutorial}
 
 %----------------------------------------------------------------------
 % Início do Documento
@@ -34,8 +34,6 @@
 \begin{lstlisting}[]
 $ docker run hello-world
 $ docker system df
-$ docker rm [nome-container]
-$ docker rmi hello-world
 $ docker system prune -a --volumes
 \end{lstlisting}
 
@@ -54,6 +52,12 @@ Verificar os contêineres: \\
 
 Verificar o espaço ocupado: \\
 \codigo{\$ docker system df -v}
+
+Remover um contêiner: \\
+\codigo{\$ docker rm [nome-contêiner]}
+
+Remover uma imagem: \\
+\codigo{\$ docker rmi [ID da Imagem]}
 
 \section{Caso MySQL}
 Baixar a imagem: \\
@@ -89,10 +93,10 @@ Criar o contêiner: \\
 
 \section{Caso Ambiente Jupyter}
 Baixar a imagem: \\
-\codigo{\$ docker pull fernandoanselmo/docker-data-science} \\
+\codigo{\$ docker pull fernandoanselmo/docker-data-science}
 
 Criar o contêiner: \\
-\codigo{\$ docker run -it -d -p 8888:8888 -v /home/[usuario]/ipynb:/home/jovyan/work --name meu-jupyter fernandoanselmo/docker-data-science}
+\codigo{\$ docker run -it -d -p 8888:8888 -v \$HOME/ipynb:/home/jovyan/work \\ --name meu-jupyter fernandoanselmo/docker-data-science}
 
 \section{Caso NoSQL}
 
@@ -103,7 +107,7 @@ Baixar a imagem: \\
 Criar o contêiner: \\
 \codigo{\$ docker run -it -p 9042:9042 --name meu-cassandra -d \\ -v /home/[seuUsuario]/cassandra/data/node1:/var/lib/cassandra/data cassandra}
 
-Nessa instância criada estamos associando a porta 9042 para acessarmos o banco e um volume em nossa máquina para armazenar os dados do contêiner. Podemos acessar o Shell de comandos do Cassandra no contêiner (espere um pouco até o banco levantar): \\
+Acessar o CShell: \\
 \codigo{\$ docker exec -it meu-cassandra cqlsh}
 \begin{lstlisting}[]
 cqlsh> SELECT * FROM system_schema.keyspaces;
@@ -127,10 +131,13 @@ Acessar o administrador do MongoDB: \\
 \end{lstlisting}
 
 \subsection{Caso Neo4J}
+Na home do usuário criar uma pasta para receber os dados: \\
+\codigo{\$ mkdir neo4j}
+
 Baixar a imagem: \\
 \codigo{\$ docker pull neo4j}
 
-Antes de criarmos o contêiner precisamos criar uma pasta em nosso disco para hospedar o banco, por exemplo minha pasta chama-se: "/home/fernando/neo4j". Deste modo a criação do contêiner será: \\
+Criar o contêiner: \\
 \codigo{\$ docker run -d -p 7687:7687 -p 7474:7474 -v \$HOME/neo4j/data:/data \\ -v \$HOME/neo4j/logs:/logs -v \$HOME/neo4j/import:/import \\ -v \$HOME/neo4j/plugins:/plugins --env NEO4J\_AUTH=neo4j/test --name meu-neo4j neo4j}
 
 Podemos entrar no \textit{Cypher-shell} dentro do nosso contêiner: \\
@@ -158,6 +165,16 @@ Verificamos informações da base de dados: \\
 Ou retornamos ao terminal: \\
 \codigo{> exit}
 
+\section{Caso N8N}
+Na home do usuário criar uma pasta para receber os dados: \\
+\codigo{\$ mkdir n8n\_data}
+	
+Baixar a imagem: \\
+\codigo{\$ docker pull docker.n8n.io/n8nio/n8n}
+
+Criar o contêiner: \\
+\codigo{\$ docker run -it -d --name meu-n8n -p 5678:5678 \\ -v \$HOME/n8n\_data:/home/node/.n8n docker.n8n.io/n8nio/n8n}
+
 \section{Caso Streamlit}
 Arquivo \textbf{Dockerfile}
 \begin{lstlisting}[]
@@ -183,7 +200,7 @@ Construir a imagem: \\
 \codigo{\$ docker build -t streamlit .}
 
 Criar uma pasta /app para colocar os arquivos e construir o contêiner: \\
-	\codigo{\$ docker run -it -d --name meu-streamlit -p 8501:8501 \\ -v /home/[usuario]/app:/app streamlit}
+\codigo{\$ docker run -it -d --name meu-streamlit -p 8501:8501 \\ -v \$HOME/app:/app streamlit}
 	
 Agora basta colocar um arquivo chamado "streamlit\_app.py" nesta pasta que será o arquivo principal chamado.
 
@@ -201,7 +218,7 @@ Compose é uma ferramenta para definir e executar aplicativos Docker com vários
 1. Criar uma pasta para os arquivos: \\
 \codigo{\$ mkdir airflow-docker} \\
 \codigo{\$ cd airflow-docker} \\
-\codigo{\$ curl -LfO 'https://airflow.apache.org/docs/apache-airflow/3.4.0/docker-compose.yaml'}
+\codigo{\$ curl -LfO 'https://airflow.apache.org/docs/apache-airflow/3.4.0/\\docker-compose.yaml' > docker-compose.yaml}
 
 2. Configurar as pastas locais e permissões \\
 \codigo{\$ mkdir -p ./dags ./logs ./plugins ./config} \\
@@ -209,7 +226,7 @@ Compose é uma ferramenta para definir e executar aplicativos Docker com vários
 
 3. Inicializar o banco de dados \\
 Antes de subir os serviços pela primeira vez, execute a migração do banco de dados e a criação do usuário administrador padrão: \\
-\codigo{\$ docker compose up airflow-init} \\
+\codigo{\$ docker-compose up airflow-init} \\
 Aguardar até que o terminal exiba a mensagem airflow-init exited with code 0.
 
 4. Iniciar todos os serviços \\
